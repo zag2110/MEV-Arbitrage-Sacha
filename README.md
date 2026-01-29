@@ -227,12 +227,6 @@ return amountBOut - amountB;
 - [Uniswap V2 Whitepaper](https://uniswap.org/whitepaper.pdf)
 - [Foundry Book](https://book.getfoundry.sh/)
 
-## 👤 Author
-
-**Aline SPANO** - Master 2 Fintech, ESILV
-- Specialization: Blockchain Programming
-- Course: CM02 - MEV Concepts & Strategies
-
 ## 📄 License
 
 This project is developed for educational purposes at ESILV.
