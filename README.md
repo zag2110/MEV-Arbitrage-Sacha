@@ -1,130 +1,124 @@
-# 🤖 MEV Arbitrage Bot - Blockchain Programming Project
+# 💰 Bot d'Arbitrage MEV sur Sepolia
 
-MEV (Maximal Extractable Value) arbitrage bot developed as part of the Blockchain Programming course at ESILV.
+> Projet réalisé dans le cadre du cours de Blockchain Programming à l'ESILV - Exploitation du MEV (Maximal Extractable Value) sur Ethereum
 
-## 📋 Project Description
+## 🎯 Vue d'Ensemble
 
-This project implements a complete MEV arbitrage system on Ethereum Sepolia testnet, demonstrating the fundamental concepts of maximal extractable value in blockchains.
+Ce projet explore et démontre concrètement l'extraction de valeur MEV à travers un système d'arbitrage automatisé déployé sur le testnet Sepolia. L'objectif était de comprendre les mécaniques d'arbitrage en conditions réelles et d'implémenter un bot rentable.
 
-### Objectives
-- Understand MEV mechanics
-- Implement a functional arbitrage bot
-- Deploy and test on a public testnet (Sepolia)
-- Demonstrate price discrepancy exploitation between pools
+### 🎓 Objectifs Pédagogiques
+- ✅ Maîtriser les concepts MEV et leur application pratique
+- ✅ Développer des smart contracts Solidity complexes et interdépendants
+- ✅ Déployer et tester sur une infrastructure publique (Sepolia)
+- ✅ Analyser l'impact des arbitrages sur les marchés DeFi
 
-## 🏗️ Architecture
+## 🏛️ Structure du Système
 
-```
-┌─────────────────────────────────────────────────┐
-│              MEV Arbitrage System                │
-└─────────────────────────────────────────────────┘
-                      │
-        ┌─────────────┼─────────────┐
-        │             │             │
-        ▼             ▼             ▼
-   MockTokens    SimpleDEX    ArbitrageBot
-   (DAI/USDC)    (2 Pools)   (Detection + Exec)
-```
+Le système se compose de trois couches principales :
 
-### Components
+**Couche Token** 
+- MockUSDC & MockDAI : Tokens ERC20 de test avec différentes décimales
 
-#### 1. **ERC20 Tokens** (`src/`)
-- `MockUSDC.sol` - Stablecoin with 6 decimals
-- `MockDAI.sol` - Stablecoin with 18 decimals
+**Couche Exchange**
+- SimpleDEX : DEX minimaliste avec formule AMM (x × y = k)
+- 2 pools indépendants avec spreads différents
+- Frais de swap : 0.3%
 
-#### 2. **SimpleDEX** (`src/SimpleDEX.sol`)
-- Minimalist DEX with AMM formula: `x × y = k`
-- 2 independent pools with different prices
-- Swap fees: 0.3%
-- Price and spread calculation functions
+**Couche Arbitrage**
+- ArbitrageBot : Détection et exécution atomique des opportunités
+- Protection contre les pertes (revert automatique)
+- Calcul de profitabilité pré-exécution
 
-#### 3. **ArbitrageBot** (`src/ArbitrageBot.sol`)
-- Automatic price discrepancy detection
-- Atomic execution (single transaction)
-- Loss protection (reverts if not profitable)
-- Pre-execution simulation
+## � Déploiement sur Sepolia
 
-## 📊 Sepolia Testnet Results
+### 📍 Adresses des Contrats
 
-### Deployment
+| Contrat | Adresse Sepolia | Etherscan |
+|---------|----------------|-----------|
+| **MockUSDC** | `0xC75b20E45b9b2B06eE297E8568eE625D5B3cF9BC` | [🔍 Explorer](https://sepolia.etherscan.io/address/0xC75b20E45b9b2B06eE297E8568eE625D5B3cF9BC) |
+| **MockDAI** | `0xAd6185a9e91C5f5d9088D9AF83af771df3E0D4A9` | [🔍 Explorer](https://sepolia.etherscan.io/address/0xAd6185a9e91C5f5d9088D9AF83af771df3E0D4A9) |
+| **SimpleDEX** | `0xB178C387Cdc36363B1912e6e75C5305c4cf5bD0d` | [🔍 Explorer](https://sepolia.etherscan.io/address/0xB178C387Cdc36363B1912e6e75C5305c4cf5bD0d) |
+| **ArbitrageBot** | `0x3fDe46D729B5D1a088aB84D5Ea44f4b3c1C92ACc` | [🔍 Explorer](https://sepolia.etherscan.io/address/0x3fDe46D729B5D1a088aB84D5Ea44f4b3c1C92ACc) |
 
-| Contract | Address | Transaction |
-|---------|---------|-------------|
-| MockUSDC | `0xC75b20E45b9b2B06eE297E8568eE625D5B3cF9BC` | [View](https://sepolia.etherscan.io/address/0xC75b20E45b9b2B06eE297E8568eE625D5B3cF9BC) |
-| MockDAI | `0xAd6185a9e91C5f5d9088D9AF83af771df3E0D4A9` | [View](https://sepolia.etherscan.io/address/0xAd6185a9e91C5f5d9088D9AF83af771df3E0D4A9) |
-| SimpleDEX | `0xB178C387Cdc36363B1912e6e75C5305c4cf5bD0d` | [View](https://sepolia.etherscan.io/address/0xB178C387Cdc36363B1912e6e75C5305c4cf5bD0d) |
-| ArbitrageBot | `0x3fDe46D729B5D1a088aB84D5Ea44f4b3c1C92ACc` | [View](https://sepolia.etherscan.io/address/0x3fDe46D729B5D1a088aB84D5Ea44f4b3c1C92ACc) |
+### ⚙️ Configuration des Pools
 
-### Pool Configuration
+Deux pools ont été initialisés avec un spread volontaire de **5%** pour créer une opportunité d'arbitrage :
 
-**Pool 1**: 1:1 Ratio
-- 10,000 DAI + 10,000 USDC
-- Price: 1 DAI = 1.00 USDC
+| Pool | Liquidité DAI | Liquidité USDC | Prix DAI | Spread |
+|------|---------------|----------------|----------|--------|
+| Pool 1 | 10,000 | 10,000 | 1.00 USDC | Baseline |
+| Pool 2 | 10,000 | 10,500 | 1.05 USDC | +5% |
 
-**Pool 2**: 1:1.05 Ratio
-- 10,000 DAI + 10,500 USDC  
-- Price: 1 DAI = 1.05 USDC
+### 📈 Résultats de l'Arbitrage
 
-**Initial Spread**: 5% (500 basis points)
+**Transaction Etherscan** : [`0xc319bd...003738`](https://sepolia.etherscan.io/tx/0xc319bde4e10203a085290adba6aea93087f07d320b818aa2a4f7e66af0003738)
 
-### Arbitrage Execution
+#### Performance Réalisée
 
-```
-Transaction: 0xc319bde4e10203a085290adba6aea93087f07d320b818aa2a4f7e66af0003738
-
-📊 Results:
-- Amount invested: 100 USDC
-- Profit realized: 2 USDC
-- ROI: 2%
-- Spread after: 0.94%
-- Gas cost: 0.000175 ETH
-```
-
-[View transaction](https://sepolia.etherscan.io/tx/0xc319bde4e10203a085290adba6aea93087f07d320b818aa2a4f7e66af0003738)
+| Métrique | Valeur | Notes |
+|----------|--------|-------|
+| 💵 Capital investi | 100 USDC | Montant de test |
+| ✅ Profit net | 2 USDC | Après frais de swap (0.3% × 2) |
+| 📊 ROI | **2.0%** | Sur une seule transaction |
+| ⛽ Coût en gas | 0.000175 ETH | ~$0.50 au prix actuel |
+| 🎯 Spread final | 0.94% | Réduction de 80% du spread initial |
+| ⚡ Temps d'exécution | ~12 secondes | Confirmation sur Sepolia |
 
 ## 🛠️ Installation and Usage
 
 ### Prerequisites
+� Installation et Utilisation
 
-- [Foundry](https://book.getfoundry.sh/getting-started/installation)
-- Node.js v16+ (optional)
-- Sepolia testnet ETH ([faucet](https://sepoliafaucet.com/))
+### Prérequis
 
-### Installation
+| Outil | Version | Installation |
+|-------|---------|--------------|
+| Foundry | Latest | [getfoundry.sh](https://book.getfoundry.sh/getting-started/installation) |
+| Git | 2.0+ | Inclus dans Windows/Linux |
+| ETH Sepolia | ~0.1 ETH | [Faucet Alchemy](https://sepoliafaucet.com/) |
+
+### 📥 Installation
 
 ```bash
-# Clone the repo
-git clone https://github.com/your-username/mev-arbitrage-sepolia.git
-cd mev-arbitrage-sepolia
+# Cloner le repository
+git clone https://github.com/zag2110/MEV-Arbitrage-Sacha.git
+cd MEV-Arbitrage-Sacha
 
-# Install dependencies
+# Installer les dépendances Foundry
 forge install
-```
 
-### Configuration
-
-Create a `.env` file:
-
-```env
-SEPOLIA_RPC_URL=https://eth-sepolia.g.alchemy.com/v2/YOUR_API_KEY
-PRIVATE_KEY=0xyour_private_key_here
-```
-
-### Compilation
-
-```bash
+# Compiler les contrats
 forge build
 ```
 
-### Testing
+### 🔐 Configuration
+
+Créez un fichier `.env` à la racine (voir `.env.example`) :
 
 ```bash
-forge test -vv
+# RPC URL Alchemy Sepolia
+SEPOLIA_RPC_URL=https://eth-sepolia.g.alchemy.com/v2/VOTRE_CLE_API
+
+# Clé privée de votre wallet (sans le préfixe 0x)
+PRIVATE_KEY=votre_cle_privee_sans_0x
+
+# Optionnel : pour vérifier les contrats
+ETHERSCAN_API_KEY=votre_cle_etherscan
 ```
 
-### Deployment on Sepolia
+### 🧪 Tests
 
-#### 1. Deploy tokens
+```bash
+# Exécuter la suite de tests complète
+forge test -vv
+
+# Tests spécifiques avec traces
+forge test --match-test testExecuteArbitrageProfitable -vvvv
+```
+
+### 🚀 Déploiement Étape par Étape
+
+#### Étape 1 : Déployer les tokens
 
 ```bash
 forge script script/DeployTokens.s.sol \
@@ -133,7 +127,9 @@ forge script script/DeployTokens.s.sol \
   --private-key $PRIVATE_KEY
 ```
 
-#### 2. Deploy arbitrage system
+**Note** : Sauvegarder les adresses retournées pour l'étape suivante
+
+#### Étape 2 : Déployer le système (DEX + Bot)
 
 ```bash
 forge script script/DeployArbitrage.s.sol \
@@ -142,10 +138,7 @@ forge script script/DeployArbitrage.s.sol \
   --private-key $PRIVATE_KEY
 ```
 
-#### 3. Execute arbitrage
-
-```bash
-forge script script/ExecuteArbitrage.s.sol \
+#### Étape 3 : Exécuter unript/ExecuteArbitrage.s.sol \
   --rpc-url $SEPOLIA_RPC_URL \
   --broadcast \
   --private-key $PRIVATE_KEY
